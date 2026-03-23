@@ -1,0 +1,11 @@
+__pycache__/
+.pytest_cache/
+*.pyc
+.vscode/
+.idea/
+htmlcov/
+.coverage
+.coverage.*
+*.log
+.DS_Store
+Thumbs.db
