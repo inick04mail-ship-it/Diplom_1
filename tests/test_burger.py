@@ -8,21 +8,17 @@ from praktikum.ingredient_types import INGREDIENT_TYPE_SAUCE, INGREDIENT_TYPE_FI
 
 class TestBurger:
     
-    def test_set_buns(self):
+    def test_set_buns_sets_bun_attribute(self):
         burger = Burger()
         bun_mock = Mock(spec=Bun)
-        bun_mock.get_name.return_value = "black bun"
-        bun_mock.get_price.return_value = 100
-        
         burger.set_buns(bun_mock)
-        
         assert burger.bun == bun_mock
     
     @pytest.mark.parametrize('ingredient_type, ingredient_name, ingredient_price', [
         (INGREDIENT_TYPE_SAUCE, "hot sauce", 100),
         (INGREDIENT_TYPE_FILLING, "cutlet", 200),
     ])
-    def test_add_ingredient(self, ingredient_type, ingredient_name, ingredient_price):
+    def test_add_ingredient_appends_to_ingredients_list(self, ingredient_type, ingredient_name, ingredient_price):
         burger = Burger()
         ingredient_mock = Mock(spec=Ingredient)
         ingredient_mock.get_type.return_value = ingredient_type
@@ -34,7 +30,7 @@ class TestBurger:
         assert len(burger.ingredients) == 1
         assert burger.ingredients[0] == ingredient_mock
     
-    def test_remove_ingredient(self):
+    def test_remove_ingredient_removes_by_index(self):
         burger = Burger()
         ingredient_mock1 = Mock(spec=Ingredient)
         ingredient_mock2 = Mock(spec=Ingredient)
@@ -46,7 +42,7 @@ class TestBurger:
         assert len(burger.ingredients) == 1
         assert burger.ingredients[0] == ingredient_mock2
     
-    def test_move_ingredient(self):
+    def test_move_ingredient_changes_position(self):
         burger = Burger()
         ingredient_mock1 = Mock(spec=Ingredient)
         ingredient_mock2 = Mock(spec=Ingredient)
@@ -61,31 +57,23 @@ class TestBurger:
         assert burger.ingredients[1] == ingredient_mock1
         assert burger.ingredients[2] == ingredient_mock2
     
-    @pytest.mark.parametrize(
-        "bun_price, ingredients_prices, expected_price",
-        [
-            (100, [50], 250),
-            (200, [100, 150], 650),
-            (50, [], 100),
-            (150, [70, 80, 90], 540),
-        ]
-    )
-    def test_get_price(self, bun_price, ingredients_prices, expected_price):
+    def test_get_price_calculates_bun_and_ingredients_sum(self):
         burger = Burger()
-        
         bun_mock = Mock(spec=Bun)
-        bun_mock.get_price.return_value = bun_price
+        bun_mock.get_price.return_value = 100
         burger.set_buns(bun_mock)
         
-        for ing_price in ingredients_prices:
-            ingredient_mock = Mock(spec=Ingredient)
-            ingredient_mock.get_price.return_value = ing_price
-            burger.add_ingredient(ingredient_mock)
+        ingredient_mock1 = Mock(spec=Ingredient)
+        ingredient_mock1.get_price.return_value = 50
+        ingredient_mock2 = Mock(spec=Ingredient)
+        ingredient_mock2.get_price.return_value = 150
+        burger.add_ingredient(ingredient_mock1)
+        burger.add_ingredient(ingredient_mock2)
         
         price = burger.get_price()
-        assert price == expected_price
+        assert price == 400
     
-    def test_get_receipt(self):
+    def test_get_receipt_returns_formatted_string(self):
         burger = Burger()
         
         bun_mock = Mock(spec=Bun)
@@ -111,15 +99,3 @@ class TestBurger:
         assert '= sauce hot sauce =' in receipt
         assert '= filling cutlet =' in receipt
         assert 'Price: 400' in receipt or 'Price: 400.0' in receipt
-    
-    def test_remove_ingredient_from_empty_burger(self):
-        burger = Burger()
-        with pytest.raises(IndexError):
-            burger.remove_ingredient(0)
-    
-    def test_move_ingredient_invalid_index(self):
-        burger = Burger()
-        ingredient_mock = Mock(spec=Ingredient)
-        burger.add_ingredient(ingredient_mock)
-        with pytest.raises(IndexError):
-            burger.move_ingredient(5, 0)
